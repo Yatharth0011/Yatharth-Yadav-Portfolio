@@ -1,0 +1,4 @@
+# Plain static site (HTML/CSS/JS) — no framework, package manager or build step.
+[build]
+  publish = "Portfolio"
+  command = ""
