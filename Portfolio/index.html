@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yatharth Yadav — Portfolio</title>
+  <meta
+    name="description"
+    content="Minimalistic portfolio of Yatharth Yadav — First-year student at Chitkara University exploring low-level systems, problem solving, and AI integration."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Custom Circle Cursor -->
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true">
+    <span class="cursor-label" id="cursorLabel"></span>
+  </div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+  <!-- Ambient Background Glow -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Adaptive Navigation (Full Width -> Floating Pill on Scroll) -->
+  <header class="nav-wrapper" id="navWrapper">
+    <nav class="navbar" id="navbar" aria-label="Primary Navigation">
+      <a href="#bio" class="nav-brand" data-cursor="link">
+        <span class="brand-mark"></span>
+        <span class="brand-text">Yatharth<span class="accent">.</span></span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#bio" class="nav-link active" data-section="bio" data-cursor="link">Bio</a></li>
+        <li><a href="#skills" class="nav-link" data-section="skills" data-cursor="link">Skills</a></li>
+        <li><a href="#projects" class="nav-link" data-section="projects" data-cursor="link">Projects</a></li>
+        <li><a href="#contact" class="nav-link" data-section="contact" data-cursor="link">Connect</a></li>
+      </ul>
+
+      <a
+        href="https://github.com/Yatharth0011"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="nav-cta"
+        data-cursor="link"
+      >
+        GitHub
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M7 17L17 7M17 7H8M17 7V16" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Section 01: Bio / Hero -->
+    <section id="bio" class="section section-bio" data-observe>
+      <div class="container">
+        <div class="section-meta reveal">
+          <span class="section-index">01</span>
+          <span class="section-tag">BIO &amp; FOCUS</span>
+        </div>
+
+        <div class="bio-layout">
+          <div class="bio-main reveal">
+            <div class="status-pill">
+              <span class="pulse-dot"></span>
+              <span>Chitkara University &middot; 1st Year</span>
+            </div>
+
+            <h1 class="hero-title">
+              Yatharth <span class="gradient-text">Yadav</span>
+            </h1>
+
+            <p class="bio-lead">
+              First-year undergraduate exploring the bridge between
+              <span class="highlight-inline">high-level AI-driven problem solving</span>
+              and <span class="highlight-inline">how systems work under the hood</span>.
+            </p>
+
+            <p class="bio-copy">
+              I am Yatharth Yadav, a first-year student studying at Chitkara University.
+              I am currently building strong fundamentals in problem solving and AI integration,
+              while diving deep into low-level programming concepts to understand what happens
+              beneath the abstraction.
+            </p>
+
+            <div class="bio-actions">
+              <a href="#projects" class="btn btn-primary" data-cursor="link">
+                Explore Projects
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+              <a href="#skills" class="btn btn-ghost" data-cursor="link">View Skills</a>
+            </div>
+          </div>
+
+          <aside class="bio-card-wrap reveal">
+            <article class="card-3d profile-card" data-tilt data-cursor="card" data-cursor-text="PROFILE">
+              <div class="card-glare"></div>
+              <div class="card-3d-inner">
+                <div class="profile-header">
+                  <div class="avatar-ring">
+                    <span>YY</span>
+                  </div>
+                  <div>
+                    <span class="mono-label">SYS // STUDENT_01</span>
+                    <h2 class="profile-name">Yatharth Yadav</h2>
+                  </div>
+                </div>
+
+                <div class="profile-stats">
+                  <div class="stat-row">
+                    <span class="stat-key">Institution</span>
+                    <span class="stat-val">Chitkara University</span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-key">Academic Year</span>
+                    <span class="stat-val">First Year</span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-key">High-Level</span>
+                    <span class="stat-val">Problem Solving &amp; AI</span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-key">Low-Level</span>
+                    <span class="stat-val">Memory &amp; Core Mechanics</span>
+                  </div>
+                </div>
+
+                <div class="profile-footer">
+                  <span class="badge-glow">Open to Build &amp; Learn</span>
+                </div>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true">
+      <div class="divider-line"></div>
+      <div class="divider-node"></div>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- Section 02: Skills -->
+    <section id="skills" class="section section-skills" data-observe>
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-meta">
+            <span class="section-index">02</span>
+            <span class="section-tag">CAPABILITIES</span>
+          </div>
+          <h2 class="section-title">Technical <span class="gradient-text">Stack</span></h2>
+          <p class="section-subtitle">
+            Core languages I build with today, paired with the foundational computer science
+            and AI skills I am actively mastering.
+          </p>
+        </div>
+
+        <!-- Group 1: Current Skills -->
+        <div class="skills-group">
+          <div class="group-heading reveal">
+            <span class="group-dot current"></span>
+            <h3>Skills I Have</h3>
+            <span class="group-count">05</span>
+          </div>
+
+          <div class="skills-grid">
+            <article class="card-3d skill-card reveal" data-tilt data-cursor="card" data-cursor-text="C">
+              <div class="card-glare"></div>
+              <div class="card-3d-inner">
+                <div class="skill-top">
+                  <span class="skill-code">C</span>
+                  <span class="skill-badge">Basics</span>
+                </div>
+                <h4 class="skill-name">Basics of C</h4>
+                <p class="skill-desc">
+                  Understanding pointers, memory layout, control flow, and how code meets hardware.
+                </p>
+                <div class="skill-meter">
+                  <span class="meter-label">Low-Level Foundation</span>
+                  <div class="meter-bar"><span style="--fill: 65%"></span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card-3d skill-card reveal" data-tilt data-cursor="card" data-cursor-text="PY">
+              <div class="card-glare"></div>
+              <div class="card-3d-inner">
+                <div class="skill-top">
+                  <span class="skill-code">PY</span>
+                  <span class="skill-badge">Core</span>
+                </div>
+                <h4 class="skill-name">Python</h4>
+                <p class="skill-desc">
+                  Rapid prototyping, game loops, backend logic with Django, and problem-solving scripts.
+                </p>
+                <div class="skill-meter">
+                  <span class="meter-label">Games &amp; Backend</span>
+                  <div class="meter-bar"><span style="--fill: 78%"></span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card-3d skill-card reveal" data-tilt data-cursor="card" data-cursor-text="HTML">
+              <div class="card-glare"></div>
+              <div class="card-3d-inner">
+                <div class="skill-top">
+                  <span class="skill-code">&lt;/&gt;</span>
+                  <span class="skill-badge">Web</span>
+                </div>
+                <h4 class="skill-name">HTML</h4>
+                <p class="skill-desc">
+                  Semantic document architecture and clean accessible markup for web applications.
+                </p>
+                <div class="skill-meter">
+                  <span class="meter-label">Structure</span>
+                  <div class="meter-bar"><span style="--fill: 82%"></span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card-3d skill-card reveal" data-tilt data-cursor="card" data-cursor-text="CSS">
+              <div class="card-glare"></div>
+              <div class="card-3d-inner">
+                <div class="skill-top">
+                  <span class="skill-code">#</span>
+                  <span class="skill-badge">Web</span>
+                </div>
+                <h4 class="skill-name">CSS</h4>
+                <p class="skill-desc">
+                  Responsive layouts, dark minimalist UI styling, and interactive visual motion.
+                </p>
+                <div class="skill-meter">
+                  <span class="meter-label">Styling &amp; Layout</span>
+                  <div class="meter-bar"><span style="--fill: 76%"></span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card-3d skill-card reveal" data-tilt data-cursor="card" data-cursor-text="JS">
+              <div class="card-glare"></div>
+              <div class="card-3d-inner">
+                <div class="skill-top">
+                  <span class="skill-code">JS</span>
+                  <span class="skill-badge">Web</span>
+                </div>
+                <h4 class="skill-name">JavaScript</h4>
+                <p class="skill-desc">
+                  Client-side interactivity, DOM manipulation, and dynamic browser experiences.
+                </p>
+                <div class="skill-meter">
+                  <span class="meter-label">Interactivity</span>
+                  <div class="meter-bar"><span style="--fill: 70%"></span></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Group 2: Currently Learning -->
+        <div class="skills-group learning-group">
+          <div class="group-heading reveal">
+            <span class="group-dot learning"></span>
+            <h3>Currently Learning</h3>
+            <span class="group-count">03</span>
+          </div>
+
+          <div class="skills-grid learning-grid">
+            <article class="card-3d skill-card learning-card reveal" data-tilt data-cursor="card" data-cursor-text="DSA">
+              <div class="card-glare"></div>
+              <div class="card-3d-inner">
+                <div class="skill-top">
+                  <span class="skill-code">O(n)</span>
+                  <span class="skill-badge learning-badge">In Progress</span>
+                </div>
+                <h4 class="skill-name">DSA</h4>
+                <p class="skill-desc">
+                  Data Structures &amp; Algorithms — sharpening analytical thinking, complexity analysis, and algorithmic problem solving.
+                </p>
+                <div class="learning-track">
+                  <span class="track-pulse"></span>
+                  <span>Active Study Track</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card-3d skill-card learning-card reveal" data-tilt data-cursor="card" data-cursor-text="C++">
+              <div class="card-glare"></div>
+              <div class="card-3d-inner">
+                <div class="skill-top">
+                  <span class="skill-code">C++</span>
+                  <span class="skill-badge learning-badge">In Progress</span>
+                </div>
+                <h4 class="skill-name">C++</h4>
+                <p class="skill-desc">
+                  Exploring STL, object-oriented abstractions, and high-performance low-level system control.
+                </p>
+                <div class="learning-track">
+                  <span class="track-pulse"></span>
+                  <span>Active Study Track</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card-3d skill-card learning-card reveal" data-tilt data-cursor="card" data-cursor-text="AI">
+              <div class="card-glare"></div>
+              <div class="card-3d-inner">
+                <div class="skill-top">
+                  <span class="skill-code">AI</span>
+                  <span class="skill-badge learning-badge">In Progress</span>
+                </div>
+                <h4 class="skill-name">Artificial Intelligence</h4>
+                <p class="skill-desc">
+                  Integrating AI into real-world problem solving workflows and understanding intelligent systems.
+                </p>
+                <div class="learning-track">
+                  <span class="track-pulse"></span>
+                  <span>Active Study Track</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true">
+      <div class="divider-line"></div>
+      <div class="divider-node"></div>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- Section 03: Projects -->
+    <section id="projects" class="section section-projects" data-observe>
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-meta">
+            <span class="section-index">03</span>
+            <span class="section-tag">CASSETTE ARCHIVE</span>
+          </div>
+          <h2 class="section-title">Featured <span class="gradient-text">Projects</span></h2>
+          <p class="section-subtitle">
+            Two completed builds and five active tapes in progress, housed in an angled 3D deck.
+            Hover any tape to eject it; click completed builds to open GitHub.
+          </p>
+        </div>
+
+        <div class="box-stage reveal">
+          <div class="cuboid-box" id="cuboidBox">
+            <!-- 3D Cuboidal Box Walls -->
+            <div class="box-wall box-wall-back" aria-hidden="true"></div>
+            <div class="box-wall box-wall-floor" aria-hidden="true"></div>
+            <div class="box-wall box-wall-left" aria-hidden="true"></div>
+            <div class="box-wall box-wall-right" aria-hidden="true"></div>
+
+            <!-- 7 Cassette Tapes Inside the Box -->
+            <div class="tape-row">
+              <!-- Tape 01: Built (Clickable -> GitHub) -->
+              <div class="tape-slot">
+                <a
+                  href="https://github.com/Yatharth0011/Flappy-bird.git"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="card-3d tape-card tape-built"
+                  data-tape
+                  data-cursor="card"
+                  data-cursor-text="OPEN"
+                  aria-label="Flappy Bird Game — Open GitHub repository"
+                >
+                  <div class="card-glare"></div>
+                  <div class="tape-edge" aria-hidden="true">
+                    <span>01</span>
+                    <span class="edge-line"></span>
+                    <span>PY</span>
+                  </div>
+                  <div class="tape-face">
+                    <div class="tape-top">
+                      <span class="tape-id">TAPE // 01</span>
+                      <span class="tape-status status-built">Built</span>
+                    </div>
+                    <div class="tape-reel-bar" aria-hidden="true">
+                      <span class="reel"></span>
+                      <span class="tape-window"></span>
+                      <span class="reel"></span>
+                    </div>
+                    <h3 class="tape-title">Flappy Bird Game</h3>
+                    <p class="tape-desc">
+                      Python arcade game with gravity physics, pipes &amp; score tracking.
+                    </p>
+                    <div class="tape-tags">
+                      <span class="tech-tag">Python</span>
+                      <span class="tech-tag">Physics</span>
+                    </div>
+                    <div class="tape-footer">
+                      <span class="tape-cta">
+                        GitHub Repo
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path d="M7 17L17 7M17 7H8M17 7V16" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              </div>
+
+              <!-- Tape 02: Built (Clickable -> GitHub) -->
+              <div class="tape-slot">
+                <a
+                  href="https://github.com/Yatharth0011/Grocery-website.git"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="card-3d tape-card tape-built"
+                  data-tape
+                  data-cursor="card"
+                  data-cursor-text="OPEN"
+                  aria-label="Grocery E-Commerce Website — Open GitHub repository"
+                >
+                  <div class="card-glare"></div>
+                  <div class="tape-edge" aria-hidden="true">
+                    <span>02</span>
+                    <span class="edge-line"></span>
+                    <span>DJ</span>
+                  </div>
+                  <div class="tape-face">
+                    <div class="tape-top">
+                      <span class="tape-id">TAPE // 02</span>
+                      <span class="tape-status status-built">Built</span>
+                    </div>
+                    <div class="tape-reel-bar" aria-hidden="true">
+                      <span class="reel"></span>
+                      <span class="tape-window"></span>
+                      <span class="reel"></span>
+                    </div>
+                    <h3 class="tape-title">Grocery E-Commerce</h3>
+                    <p class="tape-desc">
+                      Full-stack online grocery store built with Django, Python, HTML, CSS &amp; JS.
+                    </p>
+                    <div class="tape-tags">
+                      <span class="tech-tag">Django</span>
+                      <span class="tech-tag">Python</span>
+                    </div>
+                    <div class="tape-footer">
+                      <span class="tape-cta">
+                        GitHub Repo
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path d="M7 17L17 7M17 7H8M17 7V16" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              </div>
+
+              <!-- Tape 03: In Progress -->
+              <div class="tape-slot">
+                <div class="card-3d tape-card tape-wip" data-tape data-cursor="card" data-cursor-text="WIP" tabindex="0">
+                  <div class="card-glare"></div>
+                  <div class="tape-edge" aria-hidden="true">
+                    <span>03</span>
+                    <span class="edge-line"></span>
+                    <span>AI</span>
+                  </div>
+                  <div class="tape-face">
+                    <div class="tape-top">
+                      <span class="tape-id">TAPE // 03</span>
+                      <span class="tape-status status-wip">In Progress</span>
+                    </div>
+                    <div class="tape-reel-bar" aria-hidden="true">
+                      <span class="reel"></span>
+                      <span class="tape-window"></span>
+                      <span class="reel"></span>
+                    </div>
+                    <h3 class="tape-title">Neural CLI Copilot</h3>
+                    <p class="tape-desc">
+                      AI terminal copilot that breaks down DSA prompts &amp; edge cases.
+                    </p>
+                    <div class="tape-tags">
+                      <span class="tech-tag">Python</span>
+                      <span class="tech-tag">AI</span>
+                    </div>
+                    <div class="tape-footer">
+                      <span class="tape-wip-label"><i class="wip-dot"></i> Recording Tape</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tape 04: In Progress -->
+              <div class="tape-slot">
+                <div class="card-3d tape-card tape-wip" data-tape data-cursor="card" data-cursor-text="WIP" tabindex="0">
+                  <div class="card-glare"></div>
+                  <div class="tape-edge" aria-hidden="true">
+                    <span>04</span>
+                    <span class="edge-line"></span>
+                    <span>C</span>
+                  </div>
+                  <div class="tape-face">
+                    <div class="tape-top">
+                      <span class="tape-id">TAPE // 04</span>
+                      <span class="tape-status status-wip">In Progress</span>
+                    </div>
+                    <div class="tape-reel-bar" aria-hidden="true">
+                      <span class="reel"></span>
+                      <span class="tape-window"></span>
+                      <span class="reel"></span>
+                    </div>
+                    <h3 class="tape-title">Custom Heap Allocator</h3>
+                    <p class="tape-desc">
+                      Low-level C malloc/free allocator with block splitting &amp; coalescing.
+                    </p>
+                    <div class="tape-tags">
+                      <span class="tech-tag">C</span>
+                      <span class="tech-tag">Low-Level</span>
+                    </div>
+                    <div class="tape-footer">
+                      <span class="tape-wip-label"><i class="wip-dot"></i> Recording Tape</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tape 05: In Progress -->
+              <div class="tape-slot">
+                <div class="card-3d tape-card tape-wip" data-tape data-cursor="card" data-cursor-text="WIP" tabindex="0">
+                  <div class="card-glare"></div>
+                  <div class="tape-edge" aria-hidden="true">
+                    <span>05</span>
+                    <span class="edge-line"></span>
+                    <span>C++</span>
+                  </div>
+                  <div class="tape-face">
+                    <div class="tape-top">
+                      <span class="tape-id">TAPE // 05</span>
+                      <span class="tape-status status-wip">In Progress</span>
+                    </div>
+                    <div class="tape-reel-bar" aria-hidden="true">
+                      <span class="reel"></span>
+                      <span class="tape-window"></span>
+                      <span class="reel"></span>
+                    </div>
+                    <h3 class="tape-title">Pathfinding Engine</h3>
+                    <p class="tape-desc">
+                      A*, Dijkstra &amp; BFS graph solver with live step-by-step playback.
+                    </p>
+                    <div class="tape-tags">
+                      <span class="tech-tag">C++</span>
+                      <span class="tech-tag">DSA</span>
+                    </div>
+                    <div class="tape-footer">
+                      <span class="tape-wip-label"><i class="wip-dot"></i> Recording Tape</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tape 06: In Progress -->
+              <div class="tape-slot">
+                <div class="card-3d tape-card tape-wip" data-tape data-cursor="card" data-cursor-text="WIP" tabindex="0">
+                  <div class="card-glare"></div>
+                  <div class="tape-edge" aria-hidden="true">
+                    <span>06</span>
+                    <span class="edge-line"></span>
+                    <span>VM</span>
+                  </div>
+                  <div class="tape-face">
+                    <div class="tape-top">
+                      <span class="tape-id">TAPE // 06</span>
+                      <span class="tape-status status-wip">In Progress</span>
+                    </div>
+                    <div class="tape-reel-bar" aria-hidden="true">
+                      <span class="reel"></span>
+                      <span class="tape-window"></span>
+                      <span class="reel"></span>
+                    </div>
+                    <h3 class="tape-title">Stack Bytecode VM</h3>
+                    <p class="tape-desc">
+                      Minimal C++ virtual machine executing custom opcodes &amp; call frames.
+                    </p>
+                    <div class="tape-tags">
+                      <span class="tech-tag">C++</span>
+                      <span class="tech-tag">Systems</span>
+                    </div>
+                    <div class="tape-footer">
+                      <span class="tape-wip-label"><i class="wip-dot"></i> Recording Tape</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tape 07: In Progress -->
+              <div class="tape-slot">
+                <div class="card-3d tape-card tape-wip" data-tape data-cursor="card" data-cursor-text="WIP" tabindex="0">
+                  <div class="card-glare"></div>
+                  <div class="tape-edge" aria-hidden="true">
+                    <span>07</span>
+                    <span class="edge-line"></span>
+                    <span>AI</span>
+                  </div>
+                  <div class="tape-face">
+                    <div class="tape-top">
+                      <span class="tape-id">TAPE // 07</span>
+                      <span class="tape-status status-wip">In Progress</span>
+                    </div>
+                    <div class="tape-reel-bar" aria-hidden="true">
+                      <span class="reel"></span>
+                      <span class="tape-window"></span>
+                      <span class="reel"></span>
+                    </div>
+                    <h3 class="tape-title">AI Recall Trainer</h3>
+                    <p class="tape-desc">
+                      Adaptive spaced-repetition trainer for CS &amp; systems drills.
+                    </p>
+                    <div class="tape-tags">
+                      <span class="tech-tag">Django</span>
+                      <span class="tech-tag">AI</span>
+                    </div>
+                    <div class="tape-footer">
+                      <span class="tape-wip-label"><i class="wip-dot"></i> Recording Tape</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Translucent Front Wall of Cuboidal Box -->
+            <div class="box-wall box-wall-front" aria-hidden="true">
+              <div class="box-front-plate">
+                <span class="box-serial">YATHARTH // ARCHIVE DECK 01–07</span>
+                <span class="box-legend">
+                  <span class="legend-item"><i class="dot-built"></i> 2 Built</span>
+                  <span class="legend-item"><i class="dot-wip"></i> 5 In Progress</span>
+                </span>
+              </div>
+              <div class="box-front-rail"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true">
+      <div class="divider-line"></div>
+      <div class="divider-node"></div>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- Section 04: Connect / Footer -->
+    <section id="contact" class="section section-contact" data-observe>
+      <div class="container">
+        <div class="contact-card card-3d reveal" data-tilt data-cursor="card" data-cursor-text="CONNECT">
+          <div class="card-glare"></div>
+          <div class="card-3d-inner contact-inner">
+            <div class="section-meta">
+              <span class="section-index">04</span>
+              <span class="section-tag">CONNECT</span>
+            </div>
+            <h2 class="contact-title">
+              Always learning. <span class="gradient-text">Always building.</span>
+            </h2>
+            <p class="contact-copy">
+              Exploring new ideas in low-level programming, algorithms, and AI-assisted problem solving.
+              Check out my repositories or reach out to collaborate.
+            </p>
+            <div class="contact-actions">
+              <a
+                href="https://github.com/Yatharth0011"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary"
+                data-cursor="link"
+              >
+                GitHub Profile
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M7 17L17 7M17 7H8M17 7V16" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+              <a href="#bio" class="btn btn-ghost" data-cursor="link">Back to Top</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 Yatharth Yadav</span>
+      <span class="footer-sep">&middot;</span>
+      <span>Chitkara University</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

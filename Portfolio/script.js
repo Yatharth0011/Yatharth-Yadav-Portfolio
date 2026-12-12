@@ -1,0 +1,235 @@
+(() => {
+  'use strict';
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+
+  /* =========================================================
+     1. Navigation: Full-Width -> Pill on Scroll + Active Section
+     ========================================================= */
+  const navWrapper = document.getElementById('navWrapper');
+  const navLinks = Array.from(document.querySelectorAll('.nav-link[data-section]'));
+  const observedSections = Array.from(document.querySelectorAll('section[data-observe]'));
+
+  function updateNavScrollState() {
+    if (!navWrapper) return;
+    if (window.scrollY > 36) {
+      navWrapper.classList.add('scrolled');
+    } else {
+      navWrapper.classList.remove('scrolled');
+    }
+  }
+
+  function setActiveNav(sectionId) {
+    navLinks.forEach((link) => {
+      const isMatch = link.dataset.section === sectionId;
+      link.classList.toggle('active', isMatch);
+      if (isMatch) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function updateActiveSectionFromScroll() {
+    if (!observedSections.length) return;
+
+    const scrollPos = window.scrollY;
+    const viewportMid = scrollPos + window.innerHeight * 0.36;
+    const nearBottom = window.innerHeight + scrollPos >= document.documentElement.scrollHeight - 24;
+
+    if (nearBottom) {
+      setActiveNav(observedSections[observedSections.length - 1].id);
+      return;
+    }
+
+    let currentId = observedSections[0].id;
+    for (const section of observedSections) {
+      if (section.offsetTop <= viewportMid) {
+        currentId = section.id;
+      }
+    }
+    setActiveNav(currentId);
+  }
+
+  let scrollTicking = false;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      window.requestAnimationFrame(() => {
+        updateNavScrollState();
+        updateActiveSectionFromScroll();
+        scrollTicking = false;
+      });
+    },
+    { passive: true }
+  );
+
+  updateNavScrollState();
+  updateActiveSectionFromScroll();
+
+  /* =========================================================
+     2. Custom Circle Pointer (Cards vs Away From Cards)
+     ========================================================= */
+  const cursorRing = document.getElementById('cursorRing');
+  const cursorDot = document.getElementById('cursorDot');
+  const cursorLabel = document.getElementById('cursorLabel');
+
+  if (isFinePointer && cursorRing && cursorDot) {
+    document.documentElement.classList.add('has-custom-cursor');
+
+    let mouseX = -100;
+    let mouseY = -100;
+    let ringX = -100;
+    let ringY = -100;
+    let rafId = null;
+
+    const setCursorState = (mode, labelText = '') => {
+      cursorRing.classList.remove('is-card', 'is-link');
+      cursorDot.classList.remove('is-card', 'is-link');
+
+      if (mode === 'card') {
+        cursorRing.classList.add('is-card');
+        cursorDot.classList.add('is-card');
+        if (cursorLabel) cursorLabel.textContent = labelText;
+      } else if (mode === 'link') {
+        cursorRing.classList.add('is-link');
+        cursorDot.classList.add('is-link');
+        if (cursorLabel) cursorLabel.textContent = '';
+      } else if (cursorLabel) {
+        cursorLabel.textContent = '';
+      }
+    };
+
+    const updateCursorTarget = (target) => {
+      if (!(target instanceof Element)) {
+        setCursorState('default');
+        return;
+      }
+
+      const cardEl = target.closest('[data-cursor="card"]');
+      const linkEl = target.closest('[data-cursor="link"], a, button');
+      const isSeparateLink = linkEl && (!cardEl || (linkEl !== cardEl && cardEl.contains(linkEl)));
+
+      if (isSeparateLink) {
+        setCursorState('link');
+      } else if (cardEl) {
+        setCursorState('card', cardEl.dataset.cursorText || '');
+      } else if (linkEl) {
+        setCursorState('link');
+      } else {
+        setCursorState('default');
+      }
+    };
+
+    const animateRing = () => {
+      const ease = prefersReducedMotion ? 1 : 0.2;
+      ringX += (mouseX - ringX) * ease;
+      ringY += (mouseY - ringY) * ease;
+
+      cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+      cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
+
+      if (Math.abs(mouseX - ringX) > 0.1 || Math.abs(mouseY - ringY) > 0.1) {
+        rafId = window.requestAnimationFrame(animateRing);
+      } else {
+        rafId = null;
+      }
+    };
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+
+        if (!document.documentElement.classList.contains('cursor-visible')) {
+          ringX = mouseX;
+          ringY = mouseY;
+          document.documentElement.classList.add('cursor-visible');
+        }
+
+        updateCursorTarget(e.target);
+
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(animateRing);
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('pointerleave', () => {
+      document.documentElement.classList.remove('cursor-visible');
+      setCursorState('default');
+    });
+  }
+
+  /* =========================================================
+     3. 3D Card Tilt (Skills/Bio) & Pop-Out Cassette Hover (Projects)
+     ========================================================= */
+  const tiltCards = Array.from(document.querySelectorAll('[data-tilt]'));
+  const tapeCards = Array.from(document.querySelectorAll('[data-tape]'));
+
+  if (!prefersReducedMotion && isFinePointer) {
+    tiltCards.forEach((card) => {
+      const maxTilt = 12;
+
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const normX = (x / rect.width - 0.5) * 2;
+        const normY = (y / rect.height - 0.5) * 2;
+
+        const rotateY = normX * maxTilt;
+        const rotateX = -normY * maxTilt;
+
+        card.style.setProperty('--mx', `${x}px`);
+        card.style.setProperty('--my', `${y}px`);
+        card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+      });
+
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      });
+    });
+
+    tapeCards.forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mx', `${x}px`);
+        card.style.setProperty('--my', `${y}px`);
+      });
+    });
+  }
+
+  /* =========================================================
+     4. Scroll Reveal Observer
+     ========================================================= */
+  const revealItems = Array.from(document.querySelectorAll('.reveal'));
+
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+    );
+
+    revealItems.forEach((el) => revealObserver.observe(el));
+  } else {
+    revealItems.forEach((el) => el.classList.add('in-view'));
+  }
+})();
