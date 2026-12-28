@@ -232,4 +232,41 @@
   } else {
     revealItems.forEach((el) => el.classList.add('in-view'));
   }
+  /* =========================================================
+     5. Copy-to-clipboard buttons
+     ========================================================= */
+  const copyStatus = document.getElementById('copyStatus');
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (err) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      return ok;
+    }
+  }
+
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    const original = btn.textContent;
+    btn.addEventListener('click', async () => {
+      const ok = await copyText(btn.dataset.copy);
+      btn.textContent = ok ? 'Copied' : 'Copy failed';
+      btn.classList.toggle('is-copied', ok);
+      if (copyStatus) copyStatus.textContent = ok ? `${btn.dataset.name} copied` : 'Copy failed';
+      clearTimeout(btn._timer);
+      btn._timer = setTimeout(() => {
+        btn.textContent = original;
+        btn.classList.remove('is-copied');
+      }, 1800);
+    });
+  });
 })();
