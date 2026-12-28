@@ -5,31 +5,54 @@
   const isFinePointer = window.matchMedia('(pointer: fine)').matches;
 
   /* =========================================================
-     1. Navigation: Full-Width -> Pill on Scroll + Active Section
+     1. Navigation: Full-Width -> Pill + Gliding Active Pill + Scroll FX
      ========================================================= */
   const navWrapper = document.getElementById('navWrapper');
+  const navLinksWrap = document.getElementById('navLinks');
+  const navIndicator = document.getElementById('navIndicator');
   const navLinks = Array.from(document.querySelectorAll('.nav-link[data-section]'));
   const observedSections = Array.from(document.querySelectorAll('section[data-observe]'));
+  const heroDeckForScroll = document.getElementById('heroDeck');
+  const marqueeVelocity = document.getElementById('marqueeVelocity');
 
+  function moveNavIndicator(activeLink) {
+    if (!navLinksWrap || !navIndicator || !activeLink) return;
+    const x = activeLink.offsetLeft;
+    const w = activeLink.offsetWidth;
+    if (!w) return;
+    navLinksWrap.classList.add('has-indicator');
+    navIndicator.style.width = `${w}px`;
+    navIndicator.style.transform = `translate3d(${x}px, 0, 0)`;
+    navIndicator.classList.add('is-ready');
+  }
+
+  let wasScrolled = null;
   function updateNavScrollState() {
     if (!navWrapper) return;
-    if (window.scrollY > 36) {
-      navWrapper.classList.add('scrolled');
-    } else {
-      navWrapper.classList.remove('scrolled');
+    const isScrolled = window.scrollY > 36;
+    if (isScrolled !== wasScrolled) {
+      wasScrolled = isScrolled;
+      navWrapper.classList.toggle('scrolled', isScrolled);
+      setTimeout(syncIndicator, 220);
     }
   }
 
+  let currentActiveId = '';
   function setActiveNav(sectionId) {
+    if (sectionId === currentActiveId) return;
+    currentActiveId = sectionId;
+    let activeEl = null;
     navLinks.forEach((link) => {
       const isMatch = link.dataset.section === sectionId;
       link.classList.toggle('active', isMatch);
       if (isMatch) {
         link.setAttribute('aria-current', 'page');
+        activeEl = link;
       } else {
         link.removeAttribute('aria-current');
       }
     });
+    moveNavIndicator(activeEl);
   }
 
   function updateActiveSectionFromScroll() {
@@ -60,6 +83,29 @@
     progressBar.style.transform = `scaleX(${max > 0 ? Math.min(window.scrollY / max, 1) : 0})`;
   }
 
+  // Scroll-linked hero parallax + marquee velocity skew (sleeps when idle)
+  let lastScrollY = window.scrollY;
+  let skewResetTimer = null;
+
+  function updateScrollEffects() {
+    const sy = window.scrollY;
+    if (heroDeckForScroll && !prefersReducedMotion) {
+      const offset = Math.max(-36, Math.min(0, -sy * 0.065));
+      heroDeckForScroll.style.setProperty('--scroll-y', `${offset.toFixed(1)}px`);
+    }
+
+    if (marqueeVelocity && !prefersReducedMotion) {
+      const dy = sy - lastScrollY;
+      const skew = Math.max(-4, Math.min(4, dy * 0.085));
+      marqueeVelocity.style.setProperty('--marquee-skew', `${skew.toFixed(2)}deg`);
+      clearTimeout(skewResetTimer);
+      skewResetTimer = setTimeout(() => {
+        marqueeVelocity.style.setProperty('--marquee-skew', '0deg');
+      }, 120);
+    }
+    lastScrollY = sy;
+  }
+
   let scrollTicking = false;
   window.addEventListener(
     'scroll',
@@ -70,14 +116,27 @@
         updateNavScrollState();
         updateActiveSectionFromScroll();
         updateProgress();
+        updateScrollEffects();
         scrollTicking = false;
       });
     },
     { passive: true }
   );
 
+  const syncIndicator = () => {
+    const active = navLinks.find((l) => l.classList.contains('active'));
+    moveNavIndicator(active);
+  };
+
+  window.addEventListener('resize', syncIndicator, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncIndicator);
+  }
+
   updateNavScrollState();
   updateActiveSectionFromScroll();
+  updateProgress();
+  window.requestAnimationFrame(syncIndicator);
 
   /* =========================================================
      2. Custom Circle Pointer (Cards vs Away From Cards)
@@ -200,7 +259,7 @@
       bar.style.animation = '';
     };
 
-    const syncDeckState = (nextIdx, animatePeel = true) => {
+    const syncDeckState = (nextIdx, animatePeel = true, direction = 1) => {
       const prevIdx = activeIdx;
       const targetIdx = ((nextIdx % total) + total) % total;
       if (targetIdx === prevIdx && animatePeel) return;
@@ -212,17 +271,18 @@
         exitTimer = null;
       }
 
-      deckCards.forEach((card) => card.classList.remove('is-exiting'));
+      deckCards.forEach((card) => card.classList.remove('is-exiting', 'is-exiting-prev'));
 
       if (animatePeel && !prefersReducedMotion) {
         isTransitioning = true;
         const outgoing = deckCards[prevIdx];
-        outgoing.classList.add('is-exiting');
+        const exitClass = direction < 0 ? 'is-exiting-prev' : 'is-exiting';
+        outgoing.classList.add(exitClass);
         exitTimer = setTimeout(() => {
-          outgoing.classList.remove('is-exiting');
+          outgoing.classList.remove('is-exiting', 'is-exiting-prev');
           isTransitioning = false;
           exitTimer = null;
-        }, 620);
+        }, 600);
       }
 
       deckCards.forEach((card, idx) => {
@@ -243,12 +303,12 @@
 
     const nextCard = () => {
       if (isTransitioning) return;
-      syncDeckState(activeIdx + 1, true);
+      syncDeckState(activeIdx + 1, true, 1);
     };
 
     const prevCard = () => {
       if (isTransitioning) return;
-      syncDeckState(activeIdx - 1, true);
+      syncDeckState(activeIdx - 1, true, -1);
     };
 
     // Fan-out entrance animation right after initial paint
@@ -284,8 +344,69 @@
       if (!heroDeck.contains(e.relatedTarget)) resumeDeck();
     });
 
+    // Touch / pointer swipe with live drag offset & velocity tilt (mobile-first!)
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragStartTime = 0;
+    let dragDeltaX = 0;
+    let isDragging = false;
+    let suppressNextClick = false;
+
+    deckStage.addEventListener('pointerdown', (e) => {
+      if (e.target instanceof Element && e.target.closest('a, button')) return;
+      if (prefersReducedMotion || isTransitioning) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragDeltaX = 0;
+      dragStartTime = performance.now();
+      pauseDeck();
+      deckStage.setPointerCapture?.(e.pointerId);
+    });
+
+    deckStage.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dx) < 12) {
+        return;
+      }
+      dragDeltaX = dx;
+      if (Math.abs(dx) > 6) {
+        heroDeck.classList.add('is-dragging');
+        const rot = Math.max(-12, Math.min(12, dx * 0.08));
+        heroDeck.style.setProperty('--drag-x', `${dx.toFixed(1)}px`);
+        heroDeck.style.setProperty('--drag-rot', `${rot.toFixed(1)}deg`);
+      }
+    });
+
+    const endDrag = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      const elapsed = Math.max(1, performance.now() - dragStartTime);
+      const velocity = Math.abs(dragDeltaX) / elapsed;
+      const swiped = Math.abs(dragDeltaX) > 48 || (Math.abs(dragDeltaX) > 22 && velocity > 0.35);
+
+      heroDeck.classList.remove('is-dragging');
+      heroDeck.style.setProperty('--drag-x', '0px');
+      heroDeck.style.setProperty('--drag-rot', '0deg');
+
+      if (swiped) {
+        suppressNextClick = true;
+        if (dragDeltaX < 0) nextCard();
+        else prevCard();
+        setTimeout(() => { suppressNextClick = false; }, 120);
+      }
+      if (!heroDeck.matches(':hover')) resumeDeck();
+    };
+
+    deckStage.addEventListener('pointerup', endDrag);
+    deckStage.addEventListener('pointercancel', endDrag);
+
     // Click anywhere on the card stage to peel to the next card
     deckStage.addEventListener('click', (e) => {
+      if (suppressNextClick) return;
       if (e.target instanceof Element && e.target.closest('a, button')) return;
       nextCard();
     });
@@ -396,9 +517,52 @@
     revealItems.forEach((el) => el.classList.add('in-view'));
   }
   /* =========================================================
-     5. Copy-to-clipboard buttons
+     5. Copy-to-clipboard buttons + Toast + Geometric Micro-Burst
      ========================================================= */
   const copyStatus = document.getElementById('copyStatus');
+  const toastEl = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+  let toastTimer = null;
+
+  function showToast(message) {
+    if (!toastEl || !toastMsg) return;
+    toastMsg.textContent = message;
+    const bar = toastEl.querySelector('.toast-bar');
+    if (bar) {
+      bar.style.animation = 'none';
+      void bar.offsetWidth;
+      bar.style.animation = '';
+    }
+    toastEl.classList.add('is-open');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('is-open');
+    }, 2200);
+  }
+
+  function spawnMicroBurst(btn) {
+    if (prefersReducedMotion) return;
+    const rect = btn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const colors = ['var(--accent)', 'var(--sage)', 'var(--text-primary)'];
+    const count = 8;
+
+    for (let i = 0; i < count; i++) {
+      const tick = document.createElement('span');
+      tick.className = 'burst-tick';
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      const dist = 28 + Math.random() * 24;
+      tick.style.left = `${cx}px`;
+      tick.style.top = `${cy}px`;
+      tick.style.background = colors[i % colors.length];
+      tick.style.setProperty('--bx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+      tick.style.setProperty('--by', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+      tick.style.setProperty('--br', `${Math.round((Math.random() - 0.5) * 180)}deg`);
+      document.body.appendChild(tick);
+      setTimeout(() => tick.remove(), 600);
+    }
+  }
 
   async function copyText(text) {
     try {
@@ -419,21 +583,24 @@
   }
 
   document.querySelectorAll('[data-copy]').forEach((btn) => {
-    const original = btn.textContent;
     btn.addEventListener('click', async () => {
       const ok = await copyText(btn.dataset.copy);
-      btn.textContent = ok ? 'Copied' : 'Copy failed';
       btn.classList.toggle('is-copied', ok);
-      if (copyStatus) copyStatus.textContent = ok ? `${btn.dataset.name} copied` : 'Copy failed';
+      if (ok) {
+        spawnMicroBurst(btn);
+        showToast(`${btn.dataset.name} copied`);
+      } else {
+        showToast('Copy failed — please copy manually');
+      }
       clearTimeout(btn._timer);
       btn._timer = setTimeout(() => {
-        btn.textContent = original;
         btn.classList.remove('is-copied');
-      }, 1800);
+      }, 1900);
     });
   });
+
   /* =========================================================
-     6. Count-up numbers (real counts, once, on view)
+     6. Count-up numbers (real counts + follow-through pop)
      ========================================================= */
   const counters = Array.from(document.querySelectorAll('[data-count]'));
   if (!prefersReducedMotion && 'IntersectionObserver' in window) {
@@ -447,14 +614,76 @@
         const target = Number(el.dataset.count);
         const start = performance.now();
         const tick = (now) => {
-          const t = Math.min((now - start) / 900, 1);
+          const t = Math.min((now - start) / 850, 1);
           el.textContent = fmt(Math.round(target * (1 - Math.pow(1 - t, 3))));
-          if (t < 1) requestAnimationFrame(tick);
+          if (t < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            el.classList.add('is-settled');
+          }
         };
         requestAnimationFrame(tick);
       });
     }, { threshold: 0.6 });
     counters.forEach((el) => countObserver.observe(el));
+  }
+
+  /* =========================================================
+     6b. Subtle Kinetic Hero Letters (desktop fine-pointer only)
+     ========================================================= */
+  const heroTitle = document.querySelector('.hero-title');
+  if (heroTitle && isFinePointer && !prefersReducedMotion) {
+    const rawText = heroTitle.textContent.trim();
+    heroTitle.setAttribute('aria-label', rawText);
+    heroTitle.textContent = '';
+
+    const letters = [];
+    rawText.split(' ').forEach((word, wi, arr) => {
+      const wordSpan = document.createElement('span');
+      wordSpan.className = 'k-word';
+      wordSpan.setAttribute('aria-hidden', 'true');
+      for (const ch of word) {
+        const span = document.createElement('span');
+        span.className = 'k-letter';
+        span.textContent = ch;
+        wordSpan.appendChild(span);
+        letters.push(span);
+      }
+      heroTitle.appendChild(wordSpan);
+      if (wi < arr.length - 1) {
+        heroTitle.appendChild(document.createTextNode(' '));
+      }
+    });
+    heroTitle.classList.add('is-kinetic');
+
+    heroTitle.addEventListener('pointermove', (e) => {
+      const mx = e.clientX;
+      const my = e.clientY;
+      letters.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const dx = mx - (r.left + r.width / 2);
+        const dy = my - (r.top + r.height / 2);
+        const dist = Math.hypot(dx, dy);
+        if (dist < 90) {
+          const pull = 1 - dist / 90;
+          const tx = (dx * 0.08 * pull).toFixed(1);
+          const ty = (-5 * pull).toFixed(1);
+          const rot = (dx * 0.09 * pull).toFixed(1);
+          el.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg)`;
+          el.classList.add('is-near');
+        } else {
+          el.style.transform = '';
+          el.classList.remove('is-near');
+        }
+      });
+    }, { passive: true });
+
+    heroTitle.addEventListener('pointerleave', () => {
+      letters.forEach((el) => {
+        el.style.transform = '';
+        el.classList.remove('is-near');
+      });
+    });
   }
 
   /* =========================================================
@@ -468,6 +697,64 @@
       const dy = e.clientY - (r.top + r.height / 2);
       const near = Math.hypot(dx, dy) < 120;
       magnet.style.transform = near ? `translate(${(dx * 0.2).toFixed(1)}px, ${(dy * 0.3).toFixed(1)}px)` : '';
+    }, { passive: true });
+  }
+
+  /* =========================================================
+     8. Seamless Continuous Marquee (Exact Pixel Loop, Any Width)
+     ========================================================= */
+  const marquee = document.querySelector('.marquee');
+  const marqueeTrack = marquee ? marquee.querySelector('.marquee-track') : null;
+  const marqueeTemplate = marqueeTrack ? marqueeTrack.querySelector('ul') : null;
+
+  if (marquee && marqueeTrack && marqueeTemplate && !prefersReducedMotion) {
+    const baseUl = marqueeTemplate.cloneNode(true);
+    let lastCopiesPerHalf = 0;
+    let lastHalfWidth = 0;
+    let marqueeResizeTimer = null;
+
+    const buildMarquee = () => {
+      const containerWidth = marquee.clientWidth;
+      if (!containerWidth) return;
+
+      const currentUl = marqueeTrack.querySelector('ul') || baseUl;
+      const unitWidth = currentUl.getBoundingClientRect().width;
+      if (!unitWidth) return;
+
+      // Ensure each half is strictly wider than the viewport + 1 group so no blank gap can ever appear
+      const copiesPerHalf = Math.max(2, Math.ceil((containerWidth + unitWidth) / unitWidth));
+      const halfWidth = unitWidth * copiesPerHalf;
+
+      if (copiesPerHalf === lastCopiesPerHalf && Math.abs(halfWidth - lastHalfWidth) < 0.5) {
+        return;
+      }
+
+      lastCopiesPerHalf = copiesPerHalf;
+      lastHalfWidth = halfWidth;
+
+      const totalCopies = copiesPerHalf * 2;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < totalCopies; i++) {
+        frag.appendChild(baseUl.cloneNode(true));
+      }
+      marqueeTrack.innerHTML = '';
+      marqueeTrack.appendChild(frag);
+
+      const speedPxPerSec = 52;
+      const durationSec = halfWidth / speedPxPerSec;
+      marqueeTrack.style.setProperty('--marquee-shift', `-${halfWidth.toFixed(2)}px`);
+      marqueeTrack.style.setProperty('--marquee-duration', `${durationSec.toFixed(2)}s`);
+    };
+
+    buildMarquee();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(buildMarquee);
+    }
+
+    window.addEventListener('resize', () => {
+      clearTimeout(marqueeResizeTimer);
+      marqueeResizeTimer = setTimeout(buildMarquee, 180);
     }, { passive: true });
   }
 })();

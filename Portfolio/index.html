@@ -8,10 +8,17 @@
     name="description"
     content="Minimalistic portfolio of Yatharth Yadav — First-year student at Chitkara University exploring low-level systems, problem solving, and AI integration."
   />
+  <meta name="theme-color" content="#141512" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Yatharth Yadav — Portfolio" />
+  <meta
+    property="og:description"
+    content="First-year student at Chitkara University exploring low-level systems, problem solving, and AI integration."
+  />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -39,6 +46,7 @@
       </a>
 
       <ul class="nav-links" id="navLinks">
+        <li class="nav-indicator" id="navIndicator" aria-hidden="true"></li>
         <li><a href="#bio" class="nav-link active" data-section="bio" data-cursor="link">Bio</a></li>
         <li><a href="#skills" class="nav-link" data-section="skills" data-cursor="link">Skills</a></li>
         <li><a href="#projects" class="nav-link" data-section="projects" data-cursor="link">Projects</a></li>
@@ -244,7 +252,16 @@
       </div>
     </section>
 
-    <div class="marquee" aria-hidden="true"><div class="marquee-track"><ul><li>C</li><li>Python</li><li>HTML</li><li>CSS</li><li>JavaScript</li><li>DSA</li><li>C++</li><li>AI</li></ul><ul><li>C</li><li>Python</li><li>HTML</li><li>CSS</li><li>JavaScript</li><li>DSA</li><li>C++</li><li>AI</li></ul></div></div>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-velocity" id="marqueeVelocity">
+        <div class="marquee-track">
+          <ul><li>C</li><li>Python</li><li>HTML</li><li>CSS</li><li>JavaScript</li><li>DSA</li><li>C++</li><li>AI</li></ul>
+          <ul><li>C</li><li>Python</li><li>HTML</li><li>CSS</li><li>JavaScript</li><li>DSA</li><li>C++</li><li>AI</li></ul>
+          <ul><li>C</li><li>Python</li><li>HTML</li><li>CSS</li><li>JavaScript</li><li>DSA</li><li>C++</li><li>AI</li></ul>
+          <ul><li>C</li><li>Python</li><li>HTML</li><li>CSS</li><li>JavaScript</li><li>DSA</li><li>C++</li><li>AI</li></ul>
+        </div>
+      </div>
+    </div>
 
     <!-- Section 02: Skills -->
     <section id="skills" class="section section-skills" data-observe>
@@ -548,12 +565,32 @@
               <li class="contact-row">
                 <span class="row-label">Email</span>
                 <a class="row-value" href="mailto:yadavyatharth387@gmail.com" data-cursor="link">yadavyatharth387@gmail.com</a>
-                <button type="button" class="copy-btn" data-copy="yadavyatharth387@gmail.com" data-name="email address" aria-label="Copy email address">Copy</button>
+                <button type="button" class="copy-btn" data-copy="yadavyatharth387@gmail.com" data-name="Email address" aria-label="Copy email address">
+                  <span class="copy-viewport" aria-hidden="true">
+                    <span class="copy-label-default">Copy</span>
+                    <span class="copy-label-done">
+                      <svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M3 8.5L6.5 12L13 4.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      Copied
+                    </span>
+                  </span>
+                </button>
               </li>
               <li class="contact-row">
                 <span class="row-label">LinkedIn</span>
                 <a class="row-value" href="https://www.linkedin.com/in/yatharth-yadav-426659312/" target="_blank" rel="noopener noreferrer" data-cursor="link">in/yatharth-yadav-426659312/</a>
-                <button type="button" class="copy-btn" data-copy="https://www.linkedin.com/in/yatharth-yadav-426659312/" data-name="LinkedIn URL" aria-label="Copy LinkedIn URL">Copy</button>
+                <button type="button" class="copy-btn" data-copy="https://www.linkedin.com/in/yatharth-yadav-426659312/" data-name="LinkedIn URL" aria-label="Copy LinkedIn URL">
+                  <span class="copy-viewport" aria-hidden="true">
+                    <span class="copy-label-default">Copy</span>
+                    <span class="copy-label-done">
+                      <svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M3 8.5L6.5 12L13 4.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      Copied
+                    </span>
+                  </span>
+                </button>
               </li>
             </ul>
             <div class="contact-actions">
@@ -575,6 +612,13 @@
       <span>Chitkara University</span>
     </div>
   </footer>
+
+  <!-- Accessible confirmation toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span class="toast-msg" id="toastMsg"></span>
+    <span class="toast-bar" aria-hidden="true"></span>
+  </div>
 
   <script src="script.js"></script>
 </body>
