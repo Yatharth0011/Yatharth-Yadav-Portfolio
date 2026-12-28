@@ -177,7 +177,154 @@
   }
 
   /* =========================================================
-     3. 3D Card Tilt (Skills/Bio) & Pop-Out Cassette Hover (Projects)
+     3. Interactive Hero Layered Deck (Deal-in, Peel-to-Back, Parallax)
+     ========================================================= */
+  const heroDeck = document.getElementById('heroDeck');
+  const deckStage = document.getElementById('deckStage');
+  const deckCards = heroDeck ? Array.from(heroDeck.querySelectorAll('.deck-card')) : [];
+  const deckTabs = heroDeck ? Array.from(heroDeck.querySelectorAll('.deck-tab[data-deck-go]')) : [];
+  const deckNextBtn = document.getElementById('deckNextBtn');
+
+  if (heroDeck && deckStage && deckCards.length > 1) {
+    let activeIdx = 0;
+    let isTransitioning = false;
+    let exitTimer = null;
+    const total = deckCards.length;
+
+    const restartProgressBar = (card) => {
+      const bar = card.querySelector('.deck-progress span');
+      if (!bar) return;
+      bar.style.animation = 'none';
+      // Trigger reflow so the linear progress bar restarts cleanly from 0
+      void bar.offsetWidth;
+      bar.style.animation = '';
+    };
+
+    const syncDeckState = (nextIdx, animatePeel = true) => {
+      const prevIdx = activeIdx;
+      const targetIdx = ((nextIdx % total) + total) % total;
+      if (targetIdx === prevIdx && animatePeel) return;
+
+      activeIdx = targetIdx;
+
+      if (exitTimer) {
+        clearTimeout(exitTimer);
+        exitTimer = null;
+      }
+
+      deckCards.forEach((card) => card.classList.remove('is-exiting'));
+
+      if (animatePeel && !prefersReducedMotion) {
+        isTransitioning = true;
+        const outgoing = deckCards[prevIdx];
+        outgoing.classList.add('is-exiting');
+        exitTimer = setTimeout(() => {
+          outgoing.classList.remove('is-exiting');
+          isTransitioning = false;
+          exitTimer = null;
+        }, 620);
+      }
+
+      deckCards.forEach((card, idx) => {
+        const pos = (idx - activeIdx + total) % total;
+        card.dataset.pos = String(pos);
+        card.setAttribute('aria-hidden', pos === 0 ? 'false' : 'true');
+        if (pos === 0) {
+          restartProgressBar(card);
+        }
+      });
+
+      deckTabs.forEach((tab, idx) => {
+        const isCurrent = idx === activeIdx;
+        tab.classList.toggle('is-active', isCurrent);
+        tab.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+      });
+    };
+
+    const nextCard = () => {
+      if (isTransitioning) return;
+      syncDeckState(activeIdx + 1, true);
+    };
+
+    const prevCard = () => {
+      if (isTransitioning) return;
+      syncDeckState(activeIdx - 1, true);
+    };
+
+    // Fan-out entrance animation right after initial paint
+    if (prefersReducedMotion) {
+      heroDeck.classList.add('is-dealt');
+    } else {
+      window.requestAnimationFrame(() => {
+        window.setTimeout(() => {
+          heroDeck.classList.add('is-dealt', 'is-auto');
+        }, 120);
+      });
+    }
+
+    // Keep auto-advance strictly synced with the visible hairline progress bar
+    deckStage.addEventListener('animationend', (e) => {
+      if (e.animationName === 'deckTimer' && !heroDeck.classList.contains('is-paused')) {
+        nextCard();
+      }
+    });
+
+    // Pause progress timer on hover or focus inside the deck
+    const pauseDeck = () => heroDeck.classList.add('is-paused');
+    const resumeDeck = () => heroDeck.classList.remove('is-paused');
+
+    heroDeck.addEventListener('pointerenter', pauseDeck);
+    heroDeck.addEventListener('pointerleave', () => {
+      resumeDeck();
+      heroDeck.style.setProperty('--px', '0px');
+      heroDeck.style.setProperty('--py', '0px');
+    });
+    heroDeck.addEventListener('focusin', pauseDeck);
+    heroDeck.addEventListener('focusout', (e) => {
+      if (!heroDeck.contains(e.relatedTarget)) resumeDeck();
+    });
+
+    // Click anywhere on the card stage to peel to the next card
+    deckStage.addEventListener('click', (e) => {
+      if (e.target instanceof Element && e.target.closest('a, button')) return;
+      nextCard();
+    });
+
+    if (deckNextBtn) {
+      deckNextBtn.addEventListener('click', nextCard);
+    }
+
+    deckTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = Number(tab.dataset.deckGo);
+        if (!Number.isNaN(target)) syncDeckState(target, true);
+      });
+    });
+
+    heroDeck.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        nextCard();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevCard();
+      }
+    });
+
+    // Subtle multi-plane desk parallax (no 3D tilt or glare)
+    if (!prefersReducedMotion && isFinePointer) {
+      heroDeck.addEventListener('pointermove', (e) => {
+        const rect = deckStage.getBoundingClientRect();
+        const normX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+        const normY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+        heroDeck.style.setProperty('--px', `${(normX * 7).toFixed(1)}px`);
+        heroDeck.style.setProperty('--py', `${(normY * 5).toFixed(1)}px`);
+      }, { passive: true });
+    }
+  }
+
+  /* =========================================================
+     4. 3D Card Tilt (Skills / Projects)
      ========================================================= */
   const tiltCards = Array.from(document.querySelectorAll('[data-tilt]'));
   const tapeCards = Array.from(document.querySelectorAll('[data-tape]'));

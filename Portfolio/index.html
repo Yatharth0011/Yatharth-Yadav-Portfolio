@@ -25,10 +25,8 @@
 
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <!-- Ambient Background Glow -->
+  <!-- Minimalist Architectural Grid Background -->
   <div class="bg-ambient" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
     <div class="grid-overlay"></div>
   </div>
 
@@ -108,44 +106,139 @@
             <dl class="hero-stats"><div><dt>Projects</dt><dd data-count="7">07</dd></div><div><dt>Shipped</dt><dd data-count="2">02</dd></div><div><dt>In progress</dt><dd data-count="5">05</dd></div><div><dt>Learning</dt><dd data-count="3">03</dd></div></dl>
           </div>
 
-          <aside class="bio-card-wrap reveal">
-            <article class="card-3d profile-card" data-tilt data-cursor="card" data-cursor-text="PROFILE">
-              <div class="card-glare"></div>
-              <div class="card-3d-inner">
-                <div class="profile-header">
-                  <div class="avatar-ring">
-                    <span>YY</span>
+          <aside class="bio-card-wrap">
+            <div class="hero-deck" id="heroDeck" role="region" aria-label="Interactive portfolio snapshot deck">
+              <div class="deck-stage" id="deckStage" data-cursor="card" data-cursor-text="NEXT">
+                <!-- Card 01: System Focus Stack -->
+                <article class="deck-card deck-card-focus" data-slide="0" data-pos="0" aria-hidden="false">
+                  <div class="deck-card-head">
+                    <span class="deck-index">01 / FOCUS</span>
+                    <span class="deck-chip chip-accent">Architecture</span>
                   </div>
-                  <div>
-                    <span class="mono-label">SYS // STUDENT_01</span>
-                    <h2 class="profile-name">Yatharth Yadav</h2>
-                  </div>
-                </div>
 
-                <div class="profile-stats">
-                  <div class="stat-row">
-                    <span class="stat-key">Institution</span>
-                    <span class="stat-val">Chitkara University</span>
-                  </div>
-                  <div class="stat-row">
-                    <span class="stat-key">Academic Year</span>
-                    <span class="stat-val">First Year</span>
-                  </div>
-                  <div class="stat-row">
-                    <span class="stat-key">High-Level</span>
-                    <span class="stat-val">Problem Solving &amp; AI</span>
-                  </div>
-                  <div class="stat-row">
-                    <span class="stat-key">Low-Level</span>
-                    <span class="stat-val">Memory &amp; Core Mechanics</span>
-                  </div>
-                </div>
+                  <h2 class="deck-title">How I think about software.</h2>
 
-                <div class="profile-footer">
-                  <span class="badge-glow">Open to Build &amp; Learn</span>
-                </div>
+                  <div class="stack-diagram" aria-label="Three-layer focus stack">
+                    <div class="stack-layer layer-ai">
+                      <span class="layer-id">L3</span>
+                      <span class="layer-name">AI &amp; Problem Solving</span>
+                      <span class="layer-bar"><i style="--fill: 82%"></i></span>
+                    </div>
+                    <div class="stack-layer layer-web">
+                      <span class="layer-id">L2</span>
+                      <span class="layer-name">Web &amp; Django Apps</span>
+                      <span class="layer-bar"><i style="--fill: 70%"></i></span>
+                    </div>
+                    <div class="stack-layer layer-sys">
+                      <span class="layer-id">L1</span>
+                      <span class="layer-name">C, Memory &amp; Systems</span>
+                      <span class="layer-bar"><i style="--fill: 58%"></i></span>
+                    </div>
+                  </div>
+
+                  <div class="deck-card-foot">
+                    <span class="deck-meta">Chitkara Univ &middot; 1st Year</span>
+                    <span class="deck-status-dot"><i class="flat-ping"></i> Open to build</span>
+                  </div>
+                  <div class="deck-progress" aria-hidden="true"><span></span></div>
+                </article>
+
+                <!-- Card 02: Active Study Tracks -->
+                <article class="deck-card deck-card-now" data-slide="1" data-pos="1" aria-hidden="true">
+                  <div class="deck-card-head">
+                    <span class="deck-index">02 / NOW</span>
+                    <span class="deck-chip chip-sage">Active</span>
+                  </div>
+
+                  <h2 class="deck-title">Currently drilling deep.</h2>
+
+                  <ul class="now-tracks">
+                    <li>
+                      <div class="now-row">
+                        <span class="now-label">DSA &amp; Complexity</span>
+                        <span class="now-code">O(n)</span>
+                      </div>
+                      <div class="now-meter" aria-hidden="true">
+                        <span class="seg on"></span><span class="seg on"></span><span class="seg on"></span><span class="seg on"></span><span class="seg"></span><span class="seg"></span>
+                      </div>
+                    </li>
+                    <li>
+                      <div class="now-row">
+                        <span class="now-label">C++ &amp; Low-Level</span>
+                        <span class="now-code">STL</span>
+                      </div>
+                      <div class="now-meter" aria-hidden="true">
+                        <span class="seg on"></span><span class="seg on"></span><span class="seg on"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+                      </div>
+                    </li>
+                    <li>
+                      <div class="now-row">
+                        <span class="now-label">AI Integration</span>
+                        <span class="now-code">LLM</span>
+                      </div>
+                      <div class="now-meter" aria-hidden="true">
+                        <span class="seg on"></span><span class="seg on"></span><span class="seg on"></span><span class="seg on"></span><span class="seg"></span><span class="seg"></span>
+                      </div>
+                    </li>
+                  </ul>
+
+                  <div class="deck-card-foot">
+                    <span class="deck-meta">05 Tapes in progress</span>
+                    <span class="deck-hint">Tap to cycle</span>
+                  </div>
+                  <div class="deck-progress" aria-hidden="true"><span></span></div>
+                </article>
+
+                <!-- Card 03: Shipped Output -->
+                <article class="deck-card deck-card-shipped" data-slide="2" data-pos="2" aria-hidden="true">
+                  <div class="deck-card-head">
+                    <span class="deck-index">03 / OUTPUT</span>
+                    <span class="deck-chip chip-bone">Shipped</span>
+                  </div>
+
+                  <h2 class="deck-title">Built &amp; live on GitHub.</h2>
+
+                  <div class="shipped-list">
+                    <div class="shipped-item">
+                      <span class="shipped-num">01</span>
+                      <div class="shipped-info">
+                        <strong>Flappy Bird Game</strong>
+                        <span>Gravity physics &amp; score loop</span>
+                      </div>
+                      <span class="shipped-lang">PY</span>
+                    </div>
+                    <div class="shipped-item">
+                      <span class="shipped-num">02</span>
+                      <div class="shipped-info">
+                        <strong>Grocery E-Commerce</strong>
+                        <span>Full-stack Django storefront</span>
+                      </div>
+                      <span class="shipped-lang">DJ</span>
+                    </div>
+                  </div>
+
+                  <div class="deck-card-foot">
+                    <span class="deck-meta">02 Built &middot; 07 Total</span>
+                    <a href="#projects" class="deck-jump" data-cursor="link">View tapes &rarr;</a>
+                  </div>
+                  <div class="deck-progress" aria-hidden="true"><span></span></div>
+                </article>
               </div>
-            </article>
+
+              <div class="deck-controls" aria-label="Card deck controls">
+                <div class="deck-dots" role="tablist" aria-label="Select snapshot card">
+                  <button type="button" class="deck-tab is-active" data-deck-go="0" role="tab" aria-selected="true" aria-label="Show Focus card">01</button>
+                  <button type="button" class="deck-tab" data-deck-go="1" role="tab" aria-selected="false" aria-label="Show Now card">02</button>
+                  <button type="button" class="deck-tab" data-deck-go="2" role="tab" aria-selected="false" aria-label="Show Shipped card">03</button>
+                </div>
+                <button type="button" class="deck-next-btn" id="deckNextBtn" data-cursor="link" aria-label="Next card">
+                  <span>Next</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+            </div>
           </aside>
         </div>
       </div>
